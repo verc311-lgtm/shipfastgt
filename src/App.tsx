@@ -8640,16 +8640,48 @@ Pedro Asturias,Antigua Guatemala,Express,1.5,Documentación legal urgente`;
                                   <td className="py-2.5 px-2 text-center whitespace-nowrap align-middle">
                                     <div className="flex flex-col gap-1 items-center justify-center">
                                       {!isProcessed ? (
-                                        <div className="flex flex-col items-center gap-1">
+                                        processingPreAlertId !== pa.id ? (
                                           <button
                                             type="button"
-                                            onClick={() => handleOpenCheckInModal(pa, parsed.isMexico ? 'Mexico' : 'USA')}
+                                            onClick={() => setProcessingPreAlertId(pa.id)}
                                             className="bg-brand-orange hover:bg-brand-orange-hover text-white px-2.5 py-1 rounded text-[9px] font-black uppercase transition cursor-pointer shadow-3xs flex items-center gap-1 active:scale-95"
-                                            title="Procesar y confirmar recepción en bodega"
+                                            title="Marcar para procesar y elegir bodega (USA o México)"
                                           >
                                             ⚡ Procesar
                                           </button>
-                                        </div>
+                                        ) : (
+                                          <div className="flex flex-col items-center gap-1 animate-fadeIn">
+                                            <span className="text-[8px] font-black text-gray-400 uppercase tracking-widest">
+                                              Recibido en Bodega:
+                                            </span>
+                                            <div className="flex gap-1 justify-center items-center">
+                                              <button
+                                                type="button"
+                                                onClick={() => handleOpenCheckInModal(pa, 'USA')}
+                                                className="bg-brand-orange hover:bg-brand-orange-hover text-white px-1.5 py-0.5 rounded text-[9px] font-black uppercase transition cursor-pointer shadow-3xs flex items-center gap-0.5 active:scale-95"
+                                                title="Confirmar recibido en Bodega USA e ingresar a Warehouse"
+                                              >
+                                                USA 🇺🇸
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => handleOpenCheckInModal(pa, 'Mexico')}
+                                                className="bg-indigo-600 hover:bg-indigo-700 text-white px-1.5 py-0.5 rounded text-[9px] font-black uppercase transition cursor-pointer shadow-3xs flex items-center gap-0.5 active:scale-95"
+                                                title="Confirmar recibido en Bodega México e ingresar a Warehouse"
+                                              >
+                                                México 🇲🇽
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => setProcessingPreAlertId(null)}
+                                                className="text-gray-400 hover:text-gray-600 p-0.5 text-xs font-bold leading-none cursor-pointer"
+                                                title="Cancelar"
+                                              >
+                                                ✕
+                                              </button>
+                                            </div>
+                                          </div>
+                                        )
                                       ) : (
                                         <div className="flex flex-col items-center gap-0.5">
                                           <span className="inline-flex items-center gap-0.5 text-emerald-800 text-[9px] font-extrabold uppercase bg-emerald-100/70 border border-emerald-300 px-1.5 py-0.5 rounded shadow-3xs">
