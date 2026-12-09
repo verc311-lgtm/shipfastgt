@@ -7086,7 +7086,7 @@ Para proporcionarle información específica, puede solicitar:
                       <span className="text-xs font-black uppercase flex items-center gap-2">
                         <span className="text-lg">🇲🇽</span> BODEGA MÉXICO (TAPACHULA, CHIAPAS)
                       </span>
-                      <span className="text-[10px] font-mono bg-white/15 px-2.5 py-0.5 rounded font-bold">30790</span>
+                      <span className="text-[10px] font-mono bg-white/15 px-2.5 py-0.5 rounded font-bold">30799</span>
                     </div>
                     <div className="p-5 space-y-3 text-xs">
                       <div className="grid grid-cols-12 gap-2 border-b border-gray-100 pb-2">
@@ -7099,19 +7099,23 @@ Para proporcionarle información específica, puede solicitar:
                       </div>
                       <div className="grid grid-cols-12 gap-2 border-b border-gray-100 pb-2">
                         <div className="col-span-4 text-gray-400 font-bold uppercase text-[10px]">Teléfono:</div>
-                        <div className="col-span-8 font-bold text-gray-700">9621027742</div>
+                        <div className="col-span-8 font-bold font-mono text-gray-700">9621210423</div>
                       </div>
                       <div className="grid grid-cols-12 gap-2 border-b border-gray-100 pb-2">
                         <div className="col-span-4 text-gray-400 font-bold uppercase text-[10px]">Dirección:</div>
-                        <div className="col-span-8 font-bold text-gray-700">13 AV SUR ENTRE 22 Y 24 OTE No.62 GUATEX</div>
+                        <div className="col-span-8 font-bold text-gray-700">CALLE EL CARMEN MZNA 6 CASA 4</div>
                       </div>
                       <div className="grid grid-cols-12 gap-2 bg-teal-50 p-2.5 rounded-lg border border-teal-200">
-                        <div className="col-span-4 text-teal-800 font-black uppercase text-[10px]">Ref/Apto:</div>
-                        <div className="col-span-8 font-black text-teal-900">SFG + {currentUser.lockerId} (Recibe Blanca Diaz o Jony Mazariegos)</div>
+                        <div className="col-span-4 text-teal-800 font-black uppercase text-[10px]">Referencias:</div>
+                        <div className="col-span-8 font-black text-teal-900">INFONAVIT EL CARMEN + {currentUser.lockerId}</div>
+                      </div>
+                      <div className="grid grid-cols-12 gap-2 border-b border-gray-100 pb-2">
+                        <div className="col-span-4 text-gray-400 font-bold uppercase text-[10px]">Colonia / Ciudad:</div>
+                        <div className="col-span-8 font-bold text-gray-700">INFONAVIT EL CARMEN, TAPACHULA, CHIAPAS (C.P. 30799)</div>
                       </div>
                       <div className="grid grid-cols-12 gap-2">
-                        <div className="col-span-4 text-gray-400 font-bold uppercase text-[10px]">Colonia / Ciudad:</div>
-                        <div className="col-span-8 font-bold text-gray-700">Col. Calcaneo Beltran, Tapachula, Chiapas (C.P. 30790) • CURP: GADB000327MCSBZLA7</div>
+                        <div className="col-span-4 text-gray-400 font-bold uppercase text-[10px]">CURP:</div>
+                        <div className="col-span-8 font-black font-mono text-gray-800">PEOR840125MMCRCS07</div>
                       </div>
                     </div>
                   </div>
@@ -14137,34 +14141,34 @@ Zip Code: 78041
 --------------------------------------------------
 Copia y pega estos datos exactamente igual al hacer tu compra:
 
-Nombre: ShipFast ${firstName}
+Ubicación: MÉXICO
+Nombre: SFG + ${firstName}
 Apellido: ${lastName}
-Teléfono: 9621027742
-Ubicación: México
-Dirección: Libramiento Sur Ote, Parque Logístico Tamarindo
-Referencias: [${selectedUserForEdit.lockerId}] + Bodega JT Express 320B Jony Maza Blanca Díaz
-Estado: Chiapas
-Ciudad: Tapachula
-Distrito: Tapachula Centro
-Código Postal: 30700
-CURP: GADB000327MCSBZLA7
+Teléfono: 9621210423
+Dirección: CALLE EL CARMEN MZNA 6 CASA 4
+Referencias: INFONAVIT EL CARMEN + ${selectedUserForEdit.lockerId}
+Código Postal: 30799
+Estado/Provincia: CHIAPAS
+Ciudad: TAPACHULA
+Colonia: INFONAVIT EL CARMEN
+CURP: PEOR840125MMCRCS07
 
 --------------------------------------------------
 👗 ENVÍOS DE SHEIN MÉXICO
 --------------------------------------------------
 Utiliza esta dirección específica para tus compras en SHEIN:
 
-Nombre: ShipFast ${firstName}
+Ubicación: MÉXICO
+Nombre: SFG + ${firstName}
 Apellido: ${lastName}
-Teléfono: 9621027742
-Ubicación: México
-Dirección: Libramiento Sur Ote, Parque Logístico Tamarindo
-Referencias: [${selectedUserForEdit.lockerId}] + Bodega JT Express 320B Jony Maza Blanca Díaz
-Estado/Provincia: Chiapas
-Ciudad: Tapachula
-Distrito: La Joya
-Código Postal: 30783
-CURP: GADB000327MCSBZLA7
+Teléfono: 9621210423
+Dirección: CALLE EL CARMEN MZNA 6 CASA 4
+Referencias: INFONAVIT EL CARMEN + ${selectedUserForEdit.lockerId}
+Código Postal: 30799
+Estado/Provincia: CHIAPAS
+Ciudad: TAPACHULA
+Colonia: INFONAVIT EL CARMEN
+CURP: PEOR840125MMCRCS07
 
 --------------------------------------------------
 📱 INFORMACIÓN DE SOPORTE Y CONTACTO
@@ -16059,7 +16063,7 @@ El Equipo de ShipFast GT`;
                         <>
                           <div className="p-3 bg-white border border-slate-100 rounded-xl">
                             <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">Nombre / First Name</span>
-                            <span className="font-extrabold text-slate-800">ShipFast {currentUser.name.split(' ')[0]}</span>
+                            <span className="font-extrabold text-slate-800">SFG + {currentUser.name.split(' ')[0]}</span>
                           </div>
                           <div className="p-3 bg-white border border-slate-100 rounded-xl">
                             <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">Apellido / Last Name</span>
@@ -16067,32 +16071,40 @@ El Equipo de ShipFast GT`;
                           </div>
                           <div className="p-3 bg-white border border-slate-100 rounded-xl md:col-span-2">
                             <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">Dirección / Address</span>
-                            <span className="font-extrabold text-slate-800">Libramiento Sur Ote, Parque Logístico Tamarindo</span>
+                            <span className="font-extrabold text-slate-800">CALLE EL CARMEN MZNA 6 CASA 4</span>
                           </div>
                           <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl md:col-span-2 flex justify-between items-center">
                             <div>
                               <span className="text-amber-800 uppercase font-black text-[9px] block mb-0.5">Referencias / Suite *</span>
                               <span className="font-black text-brand-orange text-xs tracking-wider leading-tight block">
-                                <strong className="text-sm font-mono">{currentUser.lockerId}</strong> + Bodega JT Express 320B Jony Maza Blanca Díaz
+                                INFONAVIT EL CARMEN + <strong className="text-sm font-mono">{currentUser.lockerId}</strong>
                               </span>
                             </div>
                             <span className="text-[8px] font-black text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md uppercase self-start">Requerido</span>
                           </div>
                           <div className="p-3 bg-white border border-slate-100 rounded-xl">
-                            <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">Estado / State</span>
-                            <span className="font-extrabold text-slate-800">Chiapas</span>
+                            <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">Estado / Provincia</span>
+                            <span className="font-extrabold text-slate-800">CHIAPAS</span>
                           </div>
                           <div className="p-3 bg-white border border-slate-100 rounded-xl">
                             <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">Ciudad / City</span>
-                            <span className="font-extrabold text-slate-800">Tapachula</span>
+                            <span className="font-extrabold text-slate-800">TAPACHULA</span>
+                          </div>
+                          <div className="p-3 bg-white border border-slate-100 rounded-xl">
+                            <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">Colonia</span>
+                            <span className="font-extrabold text-slate-800">INFONAVIT EL CARMEN</span>
                           </div>
                           <div className="p-3 bg-white border border-slate-100 rounded-xl">
                             <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">Código Postal / Zip Code</span>
-                            <span className="font-black text-slate-800 font-mono">30700</span>
+                            <span className="font-black text-slate-800 font-mono">30799</span>
                           </div>
                           <div className="p-3 bg-white border border-slate-100 rounded-xl">
                             <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">Teléfono / Phone</span>
-                            <span className="font-black text-slate-800 font-mono">9621027742</span>
+                            <span className="font-black text-slate-800 font-mono">9621210423</span>
+                          </div>
+                          <div className="p-3 bg-white border border-slate-100 rounded-xl">
+                            <span className="text-slate-400 uppercase font-black text-[9px] block mb-0.5">CURP</span>
+                            <span className="font-black text-slate-800 font-mono">PEOR840125MMCRCS07</span>
                           </div>
                         </>
                       )}
