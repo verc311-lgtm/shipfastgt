@@ -4514,8 +4514,9 @@ Para proporcionarle información específica, puede solicitar:
     const pa = checkInModalPreAlert;
     const verifiedWeight = Math.max(0.1, Number(checkInModalWeight) || pa.weightEst || 1.0);
 
-    const normLocker = (pa.lockerId || '').trim().toUpperCase();
-    const matchingUser = users.find(u => (u.lockerId || '').trim().toUpperCase() === normLocker);
+    const normLocker = normalizeLockerIdInput(pa.lockerId || '');
+    const matchingUser = users.find(u => isSameLockerId(u.lockerId, normLocker));
+    const resolvedLockerId = matchingUser ? matchingUser.lockerId : (normLocker || pa.lockerId);
     const clientName = matchingUser ? matchingUser.name : 'Cliente Registrado';
     const destination = matchingUser ? matchingUser.address : 'Guatemala';
 
@@ -4536,7 +4537,7 @@ Para proporcionarle información específica, puede solicitar:
 
     const newShip: Shipment = {
       id: trackingId,
-      lockerId: normLocker || pa.lockerId,
+      lockerId: resolvedLockerId,
       sender: pa.sender || 'Tienda Courier Intern.',
       receiver: clientName,
       origin: checkInModalBodega,
@@ -4567,7 +4568,7 @@ Para proporcionarle información específica, puede solicitar:
       weightEst: verifiedWeight
     };
 
-    // Actualizar estado local inmediatamente para respuesta instantánea en la tabla de Pre-Alertas
+    // Actualizar estado local inmediatamente para respuesta instantánea en Pre-Alertas y Control de Warehouse
     setPreAlerts(prev => prev.map(item =>
       (item.id === pa.id || String(item.id || '').trim().toUpperCase() === trackingId) ? updatedPa : item
     ));
@@ -4584,17 +4585,20 @@ Para proporcionarle información específica, puede solicitar:
     setProcessingPreAlertId(null);
 
     // Guardar en Supabase (Pre-alerta recibida y Paquete en Almacén con su Tracking real, evitando duplicados)
-    await db.upsertPreAlert(updatedPa);
-    if (existingShip && existingShip.id !== trackingId) {
-      await db.replaceShipment(existingShip.id, newShip);
-    } else {
-      await db.upsertShipment(newShip);
+    const paSaved = await db.upsertPreAlert(updatedPa);
+    const shipSaved = (existingShip && existingShip.id !== trackingId)
+      ? await db.replaceShipment(existingShip.id, newShip)
+      : await db.upsertShipment(newShip);
+
+    if (!shipSaved || !paSaved) {
+      alert(`⚠️ Advertencia: El paquete ${trackingId} se mostró en pantalla, pero hubo un problema al guardarlo en la base de datos. Verifique su conexión e intente de nuevo.`);
+      return;
     }
 
     // Enviar notificación al cliente por correo (sin cobro ni factura)
     sendPreAlertReceivedEmailHelper(pa, trackingId, flete, 0, flete, true);
 
-    alert(`¡Paquete con tracking ${trackingId} procesado e ingresado exitosamente a Bodega ${checkInModalBodega}! Peso verificado: ${verifiedWeight} Lbs.`);
+    alert(`¡Paquete con tracking ${trackingId} procesado e ingresado exitosamente a Control de Warehouse (Bodega ${checkInModalBodega === 'Mexico' ? 'México' : 'USA'})! Peso verificado: ${verifiedWeight} Lbs.`);
   };
 
   // Standard ISO/IEC 15417 Code-128B SVG Barcode Generator for 4"x6" thermal labels
@@ -8788,15 +8792,36 @@ Pedro Asturias,Antigua Guatemala,Express,1.5,Documentación legal urgente`;
                         3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3, 2, 3, 8, 4, 6, 2, 6
                       ];
 
-                      const inWarehouse = shipments.filter(s => s.status === 'En Sucursal' && !(s.history || []).some(h => h.details && h.details.includes('SF-CONS-')));
+                      const isMexicoBodega = (origin?: string) => {
+                        const o = String(origin || '').toLowerCase();
+                        return o.includes('mex') || o.includes('tapachula');
+                      };
+
+                      const isInOriginWarehouse = (s: Shipment) => {
+                        if (s.status !== 'En Sucursal') return false;
+                        const hist = Array.isArray(s.history) ? s.history : [];
+                        if (hist.length === 0) return true;
+                        const latestDetails = String(hist[0]?.details || '');
+                        if (latestDetails.includes('SF-CONS-')) return false;
+                        const firstConsIdx = hist.findIndex(h => h?.details && h.details.includes('SF-CONS-'));
+                        if (firstConsIdx === -1) return true;
+                        const firstWarehouseInIdx = hist.findIndex(h =>
+                          h?.status === 'En Sucursal' &&
+                          h?.details &&
+                          !h.details.includes('SF-CONS-')
+                        );
+                        return firstWarehouseInIdx !== -1 && firstWarehouseInIdx < firstConsIdx;
+                      };
+
+                      const inWarehouse = shipments.filter(isInOriginWarehouse);
                       const groups: { [key: string]: { lockerId: string; clientName: string; bodega: string; count: number; totalWeight: number; shipments: Shipment[] } } = {};
                       
                       inWarehouse.forEach(s => {
-                        const normLocker = (s.lockerId || '').trim().toUpperCase();
-                        const normBodega = (s.origin === 'Mexico' || s.origin === 'México') ? 'Mexico' : 'USA';
+                        const normLocker = normalizeLockerIdInput(s.lockerId || '');
+                        const normBodega = isMexicoBodega(s.origin) ? 'Mexico' : 'USA';
                         const key = `${normLocker}-${normBodega}`;
                         if (!groups[key]) {
-                          const user = users.find(u => (u.lockerId || '').trim().toUpperCase() === normLocker);
+                          const user = users.find(u => isSameLockerId(u.lockerId, normLocker));
                           groups[key] = {
                             lockerId: normLocker,
                             clientName: user ? user.name : s.receiver || 'Cliente',
@@ -8807,7 +8832,7 @@ Pedro Asturias,Antigua Guatemala,Express,1.5,Documentación legal urgente`;
                           };
                         }
                         groups[key].count += 1;
-                        groups[key].totalWeight += s.weight;
+                        groups[key].totalWeight += Number(s.weight) || 0;
                         groups[key].shipments.push(s);
                       });
                       
@@ -9454,10 +9479,10 @@ Pedro Asturias,Antigua Guatemala,Express,1.5,Documentación legal urgente`;
                                   </>
                                 )}
                                 <span className="bg-blue-50 text-blue-700 text-[10px] font-bold px-2.5 py-1 rounded border border-blue-100 flex items-center gap-1 font-mono">
-                                  🇺🇸 USA: {inWarehouse.filter(s => s.origin === 'Laredo' || s.origin === 'USA').length} paq.
+                                  🇺🇸 USA: {inWarehouse.filter(s => !isMexicoBodega(s.origin)).length} paq.
                                 </span>
                                 <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded border border-emerald-100 flex items-center gap-1 font-mono">
-                                  🇲🇽 México: {inWarehouse.filter(s => s.origin === 'Mexico').length} paq.
+                                  🇲🇽 México: {inWarehouse.filter(s => isMexicoBodega(s.origin)).length} paq.
                                 </span>
                               </div>
                             </div>

@@ -34,13 +34,25 @@ export function toSnake(obj: any): any {
 export const db = {
   // Profiles
   async getProfiles(): Promise<any[]> {
+    const PAGE_SIZE = 500;
+    const allRows: any[] = [];
+    let offset = 0;
     try {
-      const { data, error } = await supabase.from('profiles').select('*');
-      if (error) throw error;
-      return toCamel(data) || [];
+      while (true) {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .range(offset, offset + PAGE_SIZE - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        allRows.push(...(toCamel(data) || []));
+        if (data.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
+      }
+      return allRows;
     } catch (err) {
       console.error("Supabase: getProfiles error, using fallback", err);
-      return [];
+      return allRows;
     }
   },
   async upsertProfile(profile: any): Promise<boolean> {
@@ -66,23 +78,61 @@ export const db = {
   },
 
   // Shipments
+  _toShipmentDbRow(shipment: any): Record<string, any> {
+    const raw = toSnake(shipment);
+    const dbObj: Record<string, any> = {
+      id: String(raw.id || '').trim(),
+      locker_id: raw.locker_id ?? '',
+      sender: raw.sender ?? '',
+      receiver: raw.receiver ?? '',
+      origin: raw.origin ?? 'USA',
+      destination: raw.destination ?? '',
+      status: raw.status ?? 'Creado',
+      service_type: raw.service_type ?? 'Express',
+      weight: typeof raw.weight === 'number' ? raw.weight : (parseFloat(raw.weight) || 0),
+      dimensions: raw.dimensions ?? '20x20x15 cm',
+      last_updated: raw.last_updated ?? '',
+      history: Array.isArray(raw.history) ? raw.history : [],
+      notes: raw.notes ?? ''
+    };
+    if (raw.signature_url !== undefined) dbObj.signature_url = raw.signature_url;
+    if (raw.signee_name !== undefined) dbObj.signee_name = raw.signee_name;
+    return dbObj;
+  },
   async getShipments(limit?: number, offset?: number): Promise<any[]> {
     try {
-      let query = supabase.from('shipments').select('*');
       if (limit !== undefined && offset !== undefined) {
-        query = query.range(offset, offset + limit - 1);
+        const { data, error } = await supabase
+          .from('shipments')
+          .select('*')
+          .range(offset, offset + limit - 1);
+        if (error) throw error;
+        return toCamel(data) || [];
       }
-      const { data, error } = await query;
-      if (error) throw error;
-      return toCamel(data) || [];
+      const PAGE_SIZE = 500;
+      const allRows: any[] = [];
+      let currOffset = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('shipments')
+          .select('*')
+          .range(currOffset, currOffset + PAGE_SIZE - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        allRows.push(...(toCamel(data) || []));
+        if (data.length < PAGE_SIZE) break;
+        currOffset += PAGE_SIZE;
+      }
+      return allRows;
     } catch (err) {
       console.error("Supabase: getShipments error, using fallback", err);
       return [];
     }
   },
   async upsertShipments(shipmentsList: any[]): Promise<boolean> {
+    if (!shipmentsList || shipmentsList.length === 0) return true;
     try {
-      const dbList = toSnake(shipmentsList);
+      const dbList = shipmentsList.map(s => this._toShipmentDbRow(s));
       const { error } = await supabase.from('shipments').upsert(dbList);
       if (error) throw error;
       return true;
@@ -93,7 +143,7 @@ export const db = {
   },
   async upsertShipment(shipment: any): Promise<boolean> {
     try {
-      const dbObj = toSnake(shipment);
+      const dbObj = this._toShipmentDbRow(shipment);
       const { error } = await supabase.from('shipments').upsert(dbObj);
       if (error) throw error;
       return true;
@@ -374,13 +424,29 @@ export const db = {
   // Invoices
   async getInvoices(limit?: number, offset?: number): Promise<any[]> {
     try {
-      let query = supabase.from('invoices').select('*');
       if (limit !== undefined && offset !== undefined) {
-        query = query.range(offset, offset + limit - 1);
+        const { data, error } = await supabase
+          .from('invoices')
+          .select('*')
+          .range(offset, offset + limit - 1);
+        if (error) throw error;
+        return toCamel(data) || [];
       }
-      const { data, error } = await query;
-      if (error) throw error;
-      return toCamel(data) || [];
+      const PAGE_SIZE = 500;
+      const allRows: any[] = [];
+      let currOffset = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('invoices')
+          .select('*')
+          .range(currOffset, currOffset + PAGE_SIZE - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        allRows.push(...(toCamel(data) || []));
+        if (data.length < PAGE_SIZE) break;
+        currOffset += PAGE_SIZE;
+      }
+      return allRows;
     } catch (err) {
       console.error("Supabase: getInvoices error, using fallback", err);
       return [];
